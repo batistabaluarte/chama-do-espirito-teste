@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Chama do Espírito · Batista Baluarte</title>
-<meta name="description" content="Quebra-cabeça de lógica da Comunidade Batista Baluarte: acenda uma chama em cada região, linha e coluna, sem deixar as chamas se encostarem.">
+<meta name="description" content="Quebra-cabeça de lógica da Comunidade Batista Baluarte: acenda 1 chama por linha, coluna e cor, sem deixar as chamas se encostarem. Conclua um nível e o próximo é maior.">
 <meta name="theme-color" content="#0d3b2e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png" type="image/png">
@@ -131,15 +131,15 @@
   .niveis button.ativo{background:linear-gradient(165deg,#ffe9b0,#e0a83c);color:var(--marrom);border-color:#ffe9b0}
   .acoes button:disabled{opacity:.35;cursor:default}
   .acoes button:not(:disabled):active,.niveis button:active{transform:scale(.95)}
-  .hud{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  .hud{display:flex;justify-content:space-between;align-items:center;gap:6px;
     width:min(94vw,520px);margin-bottom:9px}
   .hud .pilula{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.32);
-    border:1.5px solid rgba(240,198,109,.45);border-radius:999px;padding:5px 13px;
-    font-weight:bold;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-  .vidas{gap:3px!important;padding:5px 11px!important}
-  .vidas svg{width:17px;height:22px;filter:drop-shadow(0 2px 4px rgba(255,110,20,.6))}
+    border:1.5px solid rgba(240,198,109,.45);border-radius:999px;padding:5px 10px;
+    font-weight:bold;font-size:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .vidas{gap:2px!important;padding:5px 8px!important}
+  .vidas svg{width:15px;height:19px;filter:drop-shadow(0 2px 4px rgba(255,110,20,.6))}
   .vidas .perdida{filter:grayscale(1);opacity:.28}
-  .vidas .coracao{width:16px;height:16px}
+  .vidas .coracao{width:14px;height:14px}
   .vidas .coracao.vazio{filter:grayscale(1);opacity:.3}
   .vidas .divisor{width:1.5px;height:20px;background:rgba(240,198,109,.5);margin:0 4px}
   .vidas-rotulo{font-size:11px;opacity:.85;font-weight:bold}
@@ -151,11 +151,11 @@
   .coracoes-grandes{display:flex;justify-content:center;gap:7px;margin:10px 0 2px}
   .coracoes-grandes .coracao{width:34px;height:34px}
   .coracoes-grandes .coracao.vazio{filter:grayscale(1);opacity:.3}
-  .fase{color:var(--dourado2)}
+  .fase{color:var(--dourado2);white-space:nowrap}
   .tempo{font-variant-numeric:tabular-nums}
   .tempo svg,.pilula svg.icone{width:15px;height:15px}
   #tabuleiro{
-    display:grid;gap:3px;padding:7px;width:min(94vw,520px);aspect-ratio:1/1;
+    display:grid;grid-auto-rows:1fr;gap:3px;padding:7px;width:min(94vw,520px);aspect-ratio:1/1;
     border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;
     background:linear-gradient(165deg,#6e4525,#412712 70%);
     border:2px solid rgba(240,198,109,.5);
@@ -170,6 +170,41 @@
   .casa::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
   .casa.destacada{filter:brightness(1.16) saturate(1.12)}
+  /* Cor que ja tem chama: todas as casas dela, mesmo longe, ficam proibidas */
+  .casa.cor-proibida{filter:brightness(.78) saturate(.7)}
+  .casa.cor-proibida::after{content:'✕';position:absolute;inset:0;display:flex;
+    align-items:center;justify-content:center;font-size:15px;font-weight:bold;
+    color:rgba(58,36,23,.5);pointer-events:none}
+  .casa.mesma-cor{outline:3px dashed rgba(58,36,23,.7);outline-offset:-3px;z-index:1}
+  .escada-info{font-size:13.5px;text-align:center;opacity:.92;margin:12px 4px 0;line-height:1.5}
+  .nome-linha{display:flex;gap:8px;align-items:center;margin-top:11px}
+  .nome-linha label{font-size:13.5px;font-weight:bold;white-space:nowrap}
+  .nome-linha input{flex:1;min-width:0;font-family:inherit;font-size:15px;font-weight:bold;
+    color:var(--marrom);background:rgba(255,248,228,.92);border:1.5px solid rgba(240,198,109,.8);
+    border-radius:999px;padding:8px 14px;outline:none}
+  .nome-linha button{cursor:pointer;font-family:inherit;font-weight:bold;font-size:14px;
+    border-radius:999px;padding:8px 16px;color:var(--marrom);
+    background:linear-gradient(165deg,#ffe9b0,#e8b44a);border:1.5px solid #c07f1e}
+  .ranking-box{padding:11px 13px;background:linear-gradient(165deg,rgba(255,255,255,.8),rgba(255,244,214,.65));
+    border:1.5px solid rgba(217,164,65,.8);border-radius:18px;margin-top:11px;
+    text-align:left;box-shadow:0 4px 12px rgba(90,55,10,.16)}
+  .ranking-box h3{margin:0 0 4px;color:var(--vinho);font-size:18px;text-align:center}
+  .ranking-criterio{font-size:12.5px;opacity:.85;text-align:center;margin:0 0 9px!important;line-height:1.45}
+  .ranking-posicao{text-align:center;font-size:17px;font-weight:bold;color:var(--verde2);margin:6px 0!important}
+  .podio{list-style:none;margin:0;padding:0}
+  .podio li{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:14.5px;border-radius:12px;
+    background:rgba(217,164,65,.16);margin-bottom:6px}
+  .podio li.eu{background:linear-gradient(165deg,rgba(46,139,100,.3),rgba(46,139,100,.16));
+    outline:1.5px solid rgba(46,139,100,.6)}
+  .podio .medalha{font-size:20px}
+  .podio .quem{flex:1;min-width:0;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .podio .marca{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ranking-aviso{font-size:13.5px;text-align:center;margin:6px 0!important;opacity:.9}
+  .ranking-nome{display:flex;gap:8px;margin-top:10px}
+  .ranking-nome input{flex:1;min-width:0;font-family:inherit;font-size:15px;font-weight:bold;
+    color:var(--marrom);background:#fffdf4;border:1.5px solid rgba(192,127,30,.7);
+    border-radius:999px;padding:9px 14px;outline:none}
+  .ranking-nome button{margin:0;padding:9px 16px;font-size:14.5px}
   .casa.foco{outline:3px solid #fff3cf;outline-offset:-3px;z-index:2}
   .casa svg.marca-x{width:46%;height:46%;opacity:.62}
   .casa .chama-wrap{display:flex;align-items:center;justify-content:center;width:82%;height:88%;
@@ -194,7 +229,7 @@
     background:linear-gradient(165deg,#fdf6e3,#f3dfae);color:var(--marrom);
     border:2.5px solid var(--dourado);border-radius:26px;max-width:430px;width:100%;
     padding:26px 24px;text-align:center;box-shadow:0 22px 56px rgba(0,0,0,.65);
-    max-height:90dvh;overflow:auto;animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
+    max-height:94dvh;overflow:auto;animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
   @keyframes entra{from{transform:scale(.85) translateY(22px);opacity:0}to{transform:scale(1);opacity:1}}
   .cartao .icone{line-height:1;display:flex;justify-content:center}
   .cartao .icone svg{width:74px;height:94px;filter:drop-shadow(0 8px 16px rgba(255,110,20,.5));
@@ -262,6 +297,16 @@
   @keyframes brilha{from{transform:scale(1)}to{transform:scale(1.09)}}
   @media (max-height:680px){ .emblema{width:128px;height:128px} .emblema svg.chamao{width:88px;height:112px}
     #inicio h1{font-size:36px} }
+  @media (max-height:920px){
+    .emblema{width:104px;height:104px} .emblema svg.chamao{width:72px;height:92px}
+    #inicio h1{font-size:34px;margin-top:6px} #inicio .lema{margin-bottom:8px;font-size:14.5px}
+    .cartao-dia{padding:10px 14px;margin-bottom:9px} .ciclo{margin:8px 0 4px}
+    .ciclo .dia{width:29px;height:29px} .nivel-btn{padding:8px 16px}
+    .escada-info{margin-top:9px;font-size:13px} .inicio-acoes{margin-top:10px}
+    .inicio-acoes button{padding:11px 8px} .regras{margin-top:11px}
+    .cartao{padding:19px 20px} .cartao .icone svg{width:54px;height:69px}
+    .cartao h2{font-size:25px;margin-top:6px}
+  }
 </style>
 </head>
 <body>
@@ -290,18 +335,24 @@
     <p class="ciclo-rotulo" id="ciclo-rotulo-inicio"></p>
     <div class="linha-vidas" id="vidas-inicio" title="Suas 5 vidas"></div>
     <p class="recarga-info" id="recarga-inicio"></p>
+    <div class="nome-linha">
+      <label for="nome-inicio">👤 Seu nome</label>
+      <input id="nome-inicio" type="text" maxlength="30" placeholder="Para o ranking" autocomplete="name">
+      <button id="btn-salvar-nome" type="button">Salvar</button>
+    </div>
   </div>
   <div class="niveis-inicio">
     <button class="nivel-btn facil" data-nivel-inicio="facil">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Fácil</b><small>Tabuleiro 5×5 · para aquecer</small></span><span class="seta">›</span></button>
+      <span><b>Fácil</b><small id="info-facil">Começa no nível 1 · 5×5</small></span><span class="seta">›</span></button>
     <button class="nivel-btn medio" data-nivel-inicio="medio">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Médio</b><small>Tabuleiro 7×7 · chama firme</small></span><span class="seta">›</span></button>
+      <span><b>Médio</b><small id="info-medio">Começa no nível 3 · 7×7</small></span><span class="seta">›</span></button>
     <button class="nivel-btn dificil" data-nivel-inicio="dificil">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Difícil</b><small>Tabuleiro 9×9 · fogo alto</small></span><span class="seta">›</span></button>
+      <span><b>Difícil</b><small id="info-dificil">Começa no nível 5 · 9×9</small></span><span class="seta">›</span></button>
   </div>
+  <p class="escada-info">🪜 <b>Concluiu um nível, o próximo é maior:</b> o tabuleiro e o número de cores crescem (5×5 até 10×10) e as cores ficam cada vez mais <b>espalhadas</b> pelo tabuleiro. Fácil, Médio e Difícil são só o ponto de partida da escada.</p>
   <div class="inicio-acoes">
     <button id="btn-continuar" class="continuar">▶ Continuar</button>
     <button id="btn-loja-inicio">🛍️ Loja de efeitos</button>
@@ -309,9 +360,7 @@
   </div>
   <div class="regras" aria-label="Regras do jogo">
     <span><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg> 1 por linha</span><span><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg> 1 por coluna</span>
-    <span><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg> 1 por bloco</span><span><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg> 1 por cor</span>
-  </div>
-</section>
+    <span><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg> 1 por cor</span></section>
 
 <section id="jogo-tela" class="oculta" aria-label="Jogo">
 <header>
@@ -320,9 +369,9 @@
   <button class="voltar" id="btn-inicio">⌂ Início</button>
 </header>
 <nav class="niveis" id="niveis">
-  <button data-nivel="facil">Fácil 5×5</button>
-  <button data-nivel="medio">Médio 7×7</button>
-  <button data-nivel="dificil">Difícil 9×9</button>
+  <button data-nivel="facil">Fácil</button>
+  <button data-nivel="medio">Médio</button>
+  <button data-nivel="dificil">Difícil</button>
 </nav>
 
 
@@ -354,9 +403,18 @@
     <h2>O altar está aceso!</h2>
     <p id="vitoria-info"></p>
     <p class="recompensa" id="vitoria-recompensa"></p>
+    <div class="ranking-box" id="ranking-box">
+      <h3 id="ranking-titulo">🏆 Ranking do nível</h3>
+      <p class="ranking-criterio">Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o seu <b>melhor resultado</b> neste nível.</p>
+      <div id="ranking-conteudo"><p class="ranking-aviso">Carregando o ranking…</p></div>
+      <div class="ranking-nome" id="ranking-nome-linha" style="display:none">
+        <input id="nome-vitoria" type="text" maxlength="30" placeholder="Seu nome para o ranking" autocomplete="name">
+        <button id="btn-nome-vitoria" type="button">Entrar</button>
+      </div>
+    </div>
     <p class="versiculo"><span id="versiculo-texto"></span><b id="versiculo-ref"></b></p>
     <button id="btn-loja-vitoria" class="secundario">🛍️ Lojinha de efeitos</button>
-    <button id="btn-proxima">Próxima fase →</button>
+    <button id="btn-proxima">Próximo nível →</button>
   </div>
 </div>
 
@@ -380,8 +438,7 @@
     <ul>
       <li>🔥 <b>1 chama por linha</b></li>
       <li>🔥 <b>1 chama por coluna</b></li>
-      <li>🔥 <b>1 chama por bloco</b> (cada bloco é uma região do tabuleiro)</li>
-      <li>🔥 <b>1 chama por cor</b> (cada cor é um bloco)</li>
+      <li>🔥 <b>1 chama por cor</b>: as casas da mesma cor ficam <b>espalhadas</b> pelo tabuleiro, não ficam todas juntas. Mesmo longe uma da outra, se aquela cor já tem uma chama, <b>nenhuma outra casa daquela cor</b> pode ter chama. Ao acender, as casas proibidas daquela cor ficam marcadas.</li>
       <li>Nenhuma chama pode <b>encostar</b> na outra, nem na diagonal.</li>
     </ul>
     <div class="exemplo" aria-hidden="true">
@@ -393,7 +450,8 @@
     <ul>
       <li><b>Um toque</b> numa casa vazia marca <b>✕</b>. <b>Dois toques rápidos</b> na mesma casa acendem a <b>🔥</b> (vale também numa casa que já tem ✕). <b>Um toque onde já tem ✕</b> limpa a casa, e um toque numa chama acesa apaga a chama. Arraste para marcar vários ✕.</li>
       <li>Você tem <b>5 vidas</b> ❤️. Cada partida usa <b>1 vida</b>, que tem <b>3 tentativas</b> 🔥: acender no lugar errado apaga uma tentativa. Gastou as 3, a <b>partida encerra</b>, o tempo para e você perde aquela vida. Cada vida gasta <b>recarrega em 40 minutos</b>, uma de cada vez. Você tem <b>1 dica</b> por fase.</li>
-      <li>Vencer uma fase marca o <b>dia como cumprido</b> 🔥. Cada <b>chama que sobrar</b> vira <b>1 moeda</b> 🪙: venceu com as 3 chamas, ganha 3 moedas; perdeu 1, ganha 2.</li>
+      <li>🪜 <b>Concluiu um nível, o próximo é maior:</b> o tabuleiro e as cores crescem de 5×5 até 10×10, com as cores cada vez mais espalhadas. No fim de cada nível você vê sua <b>posição no ranking</b> daquele nível e os <b>3 primeiros colocados</b> 🏆 (menor tempo primeiro; vale o seu melhor resultado).</li>
+      <li>Vencer um nível marca o <b>dia como cumprido</b> 🔥. Cada <b>chama que sobrar</b> vira <b>1 moeda</b> 🪙: venceu com as 3 chamas, ganha 3 moedas; perdeu 1, ganha 2.</li>
       <li>A cada <b>7 dias jogados</b> você ganha um <b>bônus</b> 🎁 com moedas e um efeito.</li>
       <li>Na <b>lojinha de efeitos</b> 🛍️, troque moedas por chamas especiais, temas e ajudas, antes da próxima partida. Sem dinheiro real.</li>
       <li>Tudo fica salvo no aparelho e o jogo funciona <b>offline</b> depois da primeira abertura.</li>
@@ -462,59 +520,63 @@ function gerarRegioes(n,sol,r){
   return reg;
 }
 function listarSolucoes(n,reg,limite){
-  const achadas=[],usadaCol=new Set(),usadaReg=new Set(),sol=[];
-  function bt(linha){
+  const achadas=[],sol=new Array(n);
+  (function bt(linha,cols,cores){
     if(achadas.length>=limite)return;
     if(linha===n){achadas.push([...sol]);return}
+    const prev=linha?sol[linha-1]:-99,row=reg[linha];
     for(let c=0;c<n;c++){
-      if(usadaCol.has(c)||usadaReg.has(reg[linha][c]))continue;
-      if(linha&&Math.abs(c-sol[linha-1])<=1)continue;
-      usadaCol.add(c);usadaReg.add(reg[linha][c]);sol.push(c);
-      bt(linha+1);
-      sol.pop();usadaCol.delete(c);usadaReg.delete(reg[linha][c]);
+      if(cols>>c&1)continue;                 /* 1 por coluna */
+      const cor=row[c];
+      if(cores>>cor&1)continue;              /* 1 por cor, mesmo espalhada */
+      if(Math.abs(c-prev)<=1)continue;       /* nao encosta, nem na diagonal */
+      sol[linha]=c;bt(linha+1,cols|(1<<c),cores|(1<<cor));
       if(achadas.length>=limite)return;
     }
-  }
-  bt(0); return achadas;
+  })(0,0,0);
+  return achadas;
 }
-function regiaoConectada(n,reg,id){
-  const celulas=[];
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(reg[i][j]===id)celulas.push([i,j]);
-  if(!celulas.length)return false;
-  const vistos=new Set([celulas[0].join()]),fila=[celulas[0]];
-  while(fila.length){
-    const [a,b]=fila.pop();
-    for(const [dl,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
-      const x=a+dl,y=b+dc,k=x+','+y;
-      if(x>=0&&y>=0&&x<n&&y<n&&reg[x][y]===id&&!vistos.has(k)){vistos.add(k);fila.push([x,y])}
-    }
-  }
-  return vistos.size===celulas.length;
+/* Escada de niveis (Junio, 23/12): concluiu um nivel, o proximo e maior.
+   Nivel 1: 5x5 e 5 cores; cada nivel soma 1 no tabuleiro e nas cores ate
+   o teto jogavel no celular, 10x10 com 10 cores no nivel 6. Depois disso
+   o tabuleiro fica 10x10 e a dificuldade sobe pelo espalhamento das cores
+   (nivel 7: 80%, nivel 8 em diante: 90%, teto), com niveis sem fim. */
+function configNivel(nivel){
+  const n=Math.min(4+nivel,10);
+  const espalhamento=Math.min(.2+(nivel-1)*.1,.9);
+  return{nivel,n,cores:n,espalhamento};
 }
-/* Gera tabuleiro com solução ÚNICA: se houver solução alternativa, move uma
-   casa dela para outra região até sobrar uma só. */
-function gerarTabuleiro(n,seed){
+/* Gera tabuleiro com solucao UNICA e cores ESPALHADAS (Junio, 23/12): as
+   casas de uma mesma cor nao precisam ficar juntas. Parte das regioes
+   juntas, recolore uma fracao das casas (meta de espalhamento do nivel)
+   para cores distantes e depois repara a unicidade: enquanto houver
+   solucao alternativa, uma casa dela recebe a cor de outra casa da
+   propria alternativa, que passa a ter cor repetida e morre. A solucao
+   certa nunca e tocada, pois as casas recoloreadas nao sao dela. */
+function gerarTabuleiro(n,seed,espalhamento){
   const r=rngDe(seed);
-  for(let tentativa=0;tentativa<200;tentativa++){
+  const meta=espalhamento===undefined?.5:espalhamento;
+  for(let tentativa=0;tentativa<100;tentativa++){
     const sol=gerarSolucao(n,r);
     const reg=gerarRegioes(n,sol,r);
-    for(let iter=0;iter<300;iter++){
+    const casas=[];
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(sol[i]!==j)casas.push([i,j]);
+    casas.sort(()=>r()-.5);
+    const qtd=Math.round(casas.length*meta);
+    for(let k=0;k<qtd;k++){
+      const[i,j]=casas[k];let nova;
+      do{nova=Math.floor(r()*n)}while(nova===reg[i][j]);
+      reg[i][j]=nova; /* casa muda para uma cor que pode estar longe */
+    }
+    for(let iter=0;iter<3000;iter++){
       const sols=listarSolucoes(n,reg,2);
       if(sols.length===1)return{solucao:sol,regioes:reg};
-      const alt=sols.find(s=>s.some((c,i)=>c!==sol[i]))||sols[1];
-      const linhasDif=[...Array(n).keys()].filter(i=>alt[i]!==sol[i]).sort(()=>r()-.5);
-      let corrigiu=false;
-      for(const linha of linhasDif){
-        const c=alt[linha],atual=reg[linha][c];
-        const candidatas=[...new Set(linhasDif.filter(i=>i!==linha).map(i=>reg[i][alt[i]]))].sort(()=>r()-.5);
-        for(const nova of candidatas){
-          reg[linha][c]=nova;
-          if(regiaoConectada(n,reg,atual)&&regiaoConectada(n,reg,nova)){corrigiu=true;break}
-          reg[linha][c]=atual;
-        }
-        if(corrigiu)break;
-      }
-      if(!corrigiu)break;
+      const alt=sols.find(s=>s.some((c,i)=>c!==sol[i]));
+      if(!alt)break;
+      const dif=[...Array(n).keys()].filter(i=>alt[i]!==sol[i]);
+      const linha=dif[Math.floor(r()*dif.length)];
+      const outra=dif.filter(i=>i!==linha)[Math.floor(r()*(dif.length-1))];
+      reg[linha][alt[linha]]=reg[outra][alt[outra]];
     }
   }
   return null;
@@ -529,13 +591,13 @@ const VERSICULOS=[
   {t:'“Desperta o dom de Deus que existe em ti.”',r:'2 Timóteo 1:6'},
   {t:'“Não apagueis o Espírito.”',r:'1 Tessalonicenses 5:19'}
 ];
-/* Cada paleta tem 9 cores bem diferenciáveis: no 9x9, cada bloco fica com
+/* Cada paleta tem 10 cores bem diferenciáveis: no 10x10, cada cor fica com
    uma cor própria, sem repetir. Regra de Junio: 1 chama por cor. */
 const PALETAS={
-  classico:['#f7e3ae','#f2a65a','#de6b4d','#c93b4e','#8e2f4f','#6d4c7d','#e3b93e','#8fae4c','#3e7c5b'],
-  altar:['#f3d9a4','#e8a33d','#c85a2e','#a83226','#6e2434','#5e3a6e','#d98ca6','#7a8b3d','#2f6b4f'],
-  ceu:['#d9eef7','#9fd1ee','#5fa8d3','#2f6fae','#3b4a8c','#7a5fa8','#bfe3d0','#3fa08a','#f2d492'],
-  jardim:['#eff3c0','#c6de8a','#93c35c','#4f9e57','#1f7a5c','#6a8fc0','#e3b93e','#d97b4f','#c95d7b']
+  classico:['#f7e3ae','#f2a65a','#de6b4d','#c93b4e','#8e2f4f','#6d4c7d','#e3b93e','#8fae4c','#3e7c5b','#38618c'],
+  altar:['#f3d9a4','#e8a33d','#c85a2e','#a83226','#6e2434','#5e3a6e','#d98ca6','#7a8b3d','#2f6b4f','#2e5f7a'],
+  ceu:['#d9eef7','#9fd1ee','#5fa8d3','#2f6fae','#3b4a8c','#7a5fa8','#bfe3d0','#3fa08a','#f2d492','#c95d7b'],
+  jardim:['#eff3c0','#c6de8a','#93c35c','#4f9e57','#1f7a5c','#6a8fc0','#e3b93e','#d97b4f','#c95d7b','#7a5fa8']
 };
 /* Catálogo da loja: efeitos compráveis com moedas ou ganháveis no bônus dos 7 dias */
 const CATALOGO=[
@@ -548,7 +610,7 @@ const CATALOGO=[
   {id:'tema-altar',tipo:'tema',nome:'Tema do altar',desc:'Vermelhos, vinho e dourado profundo.',preco:18,tema:'altar'},
   {id:'tema-ceu',tipo:'tema',nome:'Tema do céu',desc:'Azuis tranquilos, como o céu da manhã.',preco:22,tema:'ceu'},
   {id:'tema-jardim',tipo:'tema',nome:'Tema do jardim',desc:'Verdes vivos, vida que floresce.',preco:30,tema:'jardim'},
-  {id:'dica-extra',tipo:'ajuda',nome:'Dica extra',desc:'Mais uma dica para usar numa fase difícil.',preco:10,previa:'💡'},
+  {id:'dica-extra',tipo:'ajuda',nome:'Dica extra',desc:'Mais uma dica para usar num nível difícil.',preco:10,previa:'💡'},
   {id:'vida-extra',tipo:'ajuda',nome:'Tentativa extra',desc:'Se as tentativas acabarem, esta te mantém na partida.',preco:12,previa:'❤️'}
 ];
 /* Regra de Junio: cada chama que sobrar ao vencer vira 1 moeda (máx. 3 por partida) */
@@ -575,6 +637,38 @@ progresso.recargas=Array.isArray(progresso.recargas)?progresso.recargas:[];
 progresso.historicoFases=progresso.historicoFases||{};
 for(const nv of Object.keys(NIVEIS))
   if(!Array.isArray(progresso.historicoFases[nv]))progresso.historicoFases[nv]=[];
+/* Assinaturas antigas (sem virgula, tabuleiro ate 9x9) sao normalizadas
+   para o formato novo, para a anti-repeticao continuar valendo. */
+function normalizarAssinatura(a){
+  const p=String(a).split('|');
+  for(let k=0;k<2&&k<p.length;k++)
+    if(/^[0-9]+$/.test(p[k]))p[k]=p[k].split('').join(',');
+  return p.join('|');
+}
+for(const nv of Object.keys(NIVEIS))
+  progresso.historicoFases[nv]=progresso.historicoFases[nv].map(normalizarAssinatura);
+/* Escada de niveis (Junio, 23/12): progresso.fases[trilha] passa a ser o
+   NIVEL atual na escada. Facil comeca no nivel 1, Medio no 3 e Dificil
+   no 5; quem ja tinha fases concluidas entra creditado (fase antiga 4
+   no Facil = nivel 4), sem apagar moedas, dias, colecao nem historico. */
+if(!progresso.escadaV2){
+  const base={facil:1,medio:3,dificil:5};
+  for(const nv of Object.keys(NIVEIS))
+    progresso.fases[nv]=base[nv]+Math.max(0,(progresso.fases[nv]||1)-1);
+  if(progresso.partida&&base[progresso.partida.nivel])
+    progresso.partida.fase=base[progresso.partida.nivel]+Math.max(0,(progresso.partida.fase||1)-1);
+  progresso.escadaV2=true;
+}
+/* Ranking por nivel (Junio, 23/12): nome informado uma vez, salvo no
+   aparelho e editavel; jogadorId anonimo do aparelho (sem dado pessoal)
+   identifica o melhor resultado de cada pessoa em cada nivel. Resultados
+   concluidos offline ficam na fila e sao enviados quando a internet volta. */
+progresso.nomeJogador=typeof progresso.nomeJogador==='string'?progresso.nomeJogador:'';
+if(!progresso.jogadorId)
+  progresso.jogadorId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+    'jog-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+progresso.rankingPendentes=Array.isArray(progresso.rankingPendentes)?progresso.rankingPendentes:[];
+progresso.melhores=progresso.melhores||{}; /* {nivel:{tempo,tentativasPerdidas}} melhor local */
 
 let jogo=null; /* {nivel,fase,n,solucao,regioes,cores,marcas,tentativas,encerrada,dicaUsada,segundos,comecou} */
 let historico=[];
@@ -586,7 +680,7 @@ const tabuleiroEl=$('tabuleiro');
 function salvar(){
   progresso.partida=jogo?{
     nivel:jogo.nivel,fase:jogo.fase,solucao:jogo.solucao,regioes:jogo.regioes,
-    marcas:jogo.marcas,tentativas:jogo.tentativas,encerrada:!!jogo.encerrada,dicaUsada:jogo.dicaUsada,segundos:jogo.segundos,
+    marcas:jogo.marcas,tentativas:jogo.tentativas,tentativasPerdidas:jogo.tentativasPerdidas||0,encerrada:!!jogo.encerrada,dicaUsada:jogo.dicaUsada,segundos:jogo.segundos,
     venceu:!!jogo.venceu,recompensa:jogo.recompensa||null
   }:null;
   try{localStorage.setItem(CHAVE,JSON.stringify(progresso))}catch(e){}
@@ -631,10 +725,9 @@ function classeChamaEquipada(){
   return item?item.classe:'';
 }
 function coresDasRegioes(n,reg){
-  /* Uma cor própria para cada bloco, sem repetir nenhuma no tabuleiro
-     (antes, blocos não vizinhos reutilizavam a mesma cor e ela acabava
-     com duas chamas). Entre as cores ainda livres, escolhe a que mais
-     contrasta com os blocos vizinhos já pintados. */
+  /* Uma cor própria para cada grupo de casas da mesma cor, sem repetir
+     nenhuma no tabuleiro. Entre as cores ainda livres, escolhe a que
+     mais contrasta com as cores vizinhas já pintadas. */
   const PALETA=paletaAtual();
   const vizinhos=Array.from({length:n},()=>new Set());
   const tamanhos=Array(n).fill(0);
@@ -657,7 +750,7 @@ function coresDasRegioes(n,reg){
     const referencia=vizinhasPintadas.length?vizinhasPintadas:[...usadas];
     let melhor=null,melhorNota=null;
     for(const c of PALETA){
-      if(usadas.has(c))continue; /* cor já usada em outro bloco: proibida */
+      if(usadas.has(c))continue; /* cor ja usada em outro grupo: proibida */
       let minDist=1e12,soma=0;
       for(const v of referencia){const d=distCor(c,v);minDist=Math.min(minDist,d);soma+=Math.min(d,20000)}
       const nota=[referencia.length?minDist:0,soma];
@@ -696,25 +789,25 @@ function coresDasRegioes(n,reg){
   }
   return cores;
 }
-/* Assinatura do tabuleiro: blocos (renumerados pela ordem em que aparecem,
-   para o mesmo desenho contar igual), solução e cores de cada bloco. */
+/* Assinatura do tabuleiro: desenho das cores (renumeradas pela ordem em
+   que aparecem, para o mesmo desenho contar igual), solução e cores. */
 function assinaturaTabuleiro(regioes,solucao,cores){
   const mapa=new Map(); let prox=0; const blocos=[];
   for(const linha of regioes)for(const id of linha){
     if(!mapa.has(id))mapa.set(id,prox++);
     blocos.push(mapa.get(id));
   }
-  return blocos.join('')+'|'+solucao.join('')+'|'+(cores?cores.join(','):'');
+  return blocos.join(',')+'|'+solucao.join(',')+'|'+(cores?cores.join(','):'');
 }
 /* Gera até achar um tabuleiro cuja assinatura não esteja no histórico.
-   O quebra-cabeça (blocos+solução) é conferido sem as cores também, para
-   trocar de tema não fazer a mesma fase voltar disfarçada. */
+   O quebra-cabeça (desenho das cores+solução) é conferido sem as cores
+   também, para trocar de tema não fazer o mesmo nível voltar disfarçado. */
 function escolherTabuleiroInedito(nivel,fase,historico,coresDe){
-  const n=NIVEIS[nivel].n;
+  const cfg=configNivel(fase),n=cfg.n;
   const vistos=new Set(historico);
   const puzzlesVistos=new Set(historico.map(a=>a.split('|').slice(0,2).join('|')));
   for(let sal=0;sal<2000;sal++){
-    const tab=gerarTabuleiro(n,hashTexto(nivel+'-'+fase+'-'+sal));
+    const tab=gerarTabuleiro(n,hashTexto(nivel+'-'+fase+'-'+sal),cfg.espalhamento);
     if(!tab)continue;
     const cores=coresDe?coresDe(n,tab.regioes):null;
     const assinatura=assinaturaTabuleiro(tab.regioes,tab.solucao,cores);
@@ -730,13 +823,14 @@ function registrarNoHistorico(nivel,assinatura){
 }
 function novaPartida(nivel,fase){
   if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return false}
-  const n=NIVEIS[nivel].n;
-  const escolha=escolherTabuleiroInedito(nivel,fase,progresso.historicoFases[nivel],coresDasRegioes);
+  const n=configNivel(fase).n;
+  const historicoTodo=[].concat(...Object.values(progresso.historicoFases));
+  const escolha=escolherTabuleiroInedito(nivel,fase,historicoTodo,coresDasRegioes);
   if(!escolha)return false;
   const tab=escolha.tab;
   registrarNoHistorico(nivel,escolha.assinatura);
   jogo={nivel,fase,n,solucao:tab.solucao,regioes:tab.regioes,cores:escolha.cores,
-        marcas:Array.from({length:n},()=>Array(n).fill(0)),tentativas:TENTATIVAS_POR_VIDA,encerrada:false,dicaUsada:false,segundos:0,comecou:false,venceu:false,recompensa:null};
+        marcas:Array.from({length:n},()=>Array(n).fill(0)),tentativas:TENTATIVAS_POR_VIDA,tentativasPerdidas:0,encerrada:false,dicaUsada:false,segundos:0,comecou:false,venceu:false,recompensa:null};
   historico=[];
   progresso.nivel=nivel; progresso.fases[nivel]=fase;
   salvar(); desenhar();
@@ -745,9 +839,9 @@ function novaPartida(nivel,fase){
 function restaurarPartida(){
   const p=progresso.partida;
   if(!p)return false;
-  const n=NIVEIS[p.nivel].n;
+  const n=p.regioes.length;
   jogo={nivel:p.nivel,fase:p.fase,n,solucao:p.solucao,regioes:p.regioes,cores:coresDasRegioes(n,p.regioes),
-        marcas:p.marcas,tentativas:(p.tentativas!==undefined?p.tentativas:(p.vidas!==undefined?p.vidas:TENTATIVAS_POR_VIDA)),encerrada:!!p.encerrada,dicaUsada:p.dicaUsada,segundos:p.segundos,comecou:p.segundos>0&&!p.encerrada,
+        marcas:p.marcas,tentativas:(p.tentativas!==undefined?p.tentativas:(p.vidas!==undefined?p.vidas:TENTATIVAS_POR_VIDA)),tentativasPerdidas:p.tentativasPerdidas||0,encerrada:!!p.encerrada,dicaUsada:p.dicaUsada,segundos:p.segundos,comecou:p.segundos>0&&!p.encerrada,
         venceu:!!p.venceu,recompensa:p.recompensa||null};
   historico=[];
   registrarNoHistorico(p.nivel,assinaturaTabuleiro(p.regioes,p.solucao,jogo.cores));
@@ -775,10 +869,17 @@ function atualizarPainel(){
     '<span class="dia '+(i<prog?'aceso':'apagado')+'">'+chamaSvg('')+'</span>').join('');
   $('vidas-inicio').innerHTML=coracoesHtml();
   $('recarga-inicio').textContent=textoRecarga();
+  for(const nv of Object.keys(NIVEIS)){
+    const el=$('info-'+nv); if(!el)continue;
+    const nivelAtual=progresso.fases[nv]||1,cfg=configNivel(nivelAtual);
+    el.textContent='Você está no nível '+nivelAtual+' · tabuleiro '+cfg.n+'×'+cfg.n+' · '+cfg.cores+' cores';
+  }
+  const campoNome=$('nome-inicio');
+  if(campoNome&&document.activeElement!==campoNome)campoNome.value=progresso.nomeJogador||'';
   $('ciclo-rotulo-inicio').textContent=progresso.bonusPendente
     ? 'Ciclo completo! Abra o baú do bônus 🎁'
     : 'Dia '+prog+' de 7 para o bônus 🎁 · '+total+(total===1?' dia jogado no total':' dias jogados no total')+
-      (progresso.dias[hojeStr()]?' · hoje já cumprido ✓':' · vença uma fase hoje para acender o dia');
+      (progresso.dias[hojeStr()]?' · hoje já cumprido ✓':' · vença um nível hoje para acender o dia');
 }
 let toastTimer=null;
 function mostrarToast(msg){
@@ -789,8 +890,11 @@ function mostrarToast(msg){
 /* ============ Desenho ============ */
 function fmtTempo(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function desenhar(){
-  document.querySelectorAll('#niveis button').forEach(b=>b.classList.toggle('ativo',b.dataset.nivel===jogo.nivel));
-  $('fase').textContent=NIVEIS[jogo.nivel].nome+' · Fase '+jogo.fase;
+  document.querySelectorAll('#niveis button').forEach(b=>{
+    b.classList.toggle('ativo',b.dataset.nivel===jogo.nivel);
+    b.textContent=NIVEIS[b.dataset.nivel].nome+' · Nv '+(progresso.fases[b.dataset.nivel]||1);
+  });
+  $('fase').textContent='Nível '+jogo.fase+' · '+jogo.n+'×'+jogo.n;
   $('vidas').innerHTML=coracoesHtml()+'<span class="divisor"></span>'+
     Array.from({length:TENTATIVAS_POR_VIDA},(_,i)=>chamaSvg(i<jogo.tentativas?'':'perdida')).join('');
   $('tempo').textContent=fmtTempo(jogo.segundos);
@@ -802,9 +906,13 @@ function desenhar(){
   tabuleiroEl.style.setProperty('--n',n);
   tabuleiroEl.style.gridTemplateColumns='repeat('+n+',1fr)';
   tabuleiroEl.innerHTML='';
+  const coresComChama=new Set();
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)
+    if(jogo.marcas[i][j]===2||jogo.marcas[i][j]===3)coresComChama.add(jogo.regioes[i][j]);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const casa=document.createElement('div');
-    casa.className='casa'+(jogo.marcas[i][j]===3?' dica':'');
+    casa.className='casa'+(jogo.marcas[i][j]===3?' dica':'')+
+      (jogo.marcas[i][j]===0&&coresComChama.has(jogo.regioes[i][j])?' cor-proibida':'');
     casa.dataset.linha=i; casa.dataset.coluna=j;
     casa.style.background='linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.10)),'+jogo.cores[jogo.regioes[i][j]];
     if(jogo.marcas[i][j]===1)casa.innerHTML=X_SVG;
@@ -851,19 +959,24 @@ function chamasAcesas(){
 }
 function mostrarVitoria(){
   const v=VERSICULOS[(jogo.fase-1)%VERSICULOS.length];
-  $('vitoria-info').textContent='Você completou a fase '+jogo.fase+' do nível '+NIVEIS[jogo.nivel].nome+
-    ' em '+fmtTempo(jogo.segundos)+', com '+jogo.tentativas+(jogo.tentativas===1?' tentativa':' tentativas')+' restantes.';
+  const cfg=configNivel(jogo.fase),prox=configNivel(jogo.fase+1);
+  $('vitoria-info').textContent='Você concluiu o nível '+jogo.fase+' ('+cfg.n+'×'+cfg.n+', '+cfg.cores+' cores)'+
+    ' em '+fmtTempo(jogo.segundos)+', com '+jogo.tentativas+(jogo.tentativas===1?' tentativa':' tentativas')+' restantes.'+
+    ' Próximo: nível '+(jogo.fase+1)+' ('+prox.n+'×'+prox.n+', '+prox.cores+' cores'+
+    (prox.n===cfg.n?', cores ainda mais espalhadas':'')+').';
   const r=jogo.recompensa;
   $('vitoria-recompensa').innerHTML=r
     ? '🪙 +'+r.moedas+(r.moedas===1?' moeda':' moedas')+' ('+r.moedas+(r.moedas===1?' chama sobrou':' chamas sobraram')+')'+
       (r.diaNovo?'<br>🔥 Dia de hoje cumprido!':'')+
       '<br>'+(progresso.bonusPendente?'🎁 Você completou 7 dias: tem um bônus esperando!':'Dia '+cicloProgresso()+' de 7 para o bônus 🎁')
     : '';
-  $('btn-proxima').textContent=progresso.bonusPendente?'Abrir o baú do bônus 🎁':'Próxima fase →';
+  $('btn-proxima').textContent=progresso.bonusPendente?'Abrir o baú do bônus 🎁':'Próximo nível →';
   $('versiculo-texto').textContent=v.t;
   $('versiculo-ref').textContent=v.r;
+  $('ranking-titulo').textContent='🏆 Ranking do nível '+jogo.fase;
   $('modal-vitoria').classList.add('abre');
   celebrar($('modal-vitoria').querySelector('.cartao'));
+  carregarRankingVitoria();
 }
 function verificarVitoria(){
   if(jogo.venceu||chamasAcesas()!==jogo.n)return false;
@@ -875,6 +988,13 @@ function verificarVitoria(){
   const ganhas=Math.max(0,jogo.tentativas);
   progresso.moedas+=ganhas;
   jogo.recompensa={moedas:ganhas,diaNovo};
+  /* Ranking do nivel: guarda o melhor resultado local e enfileira o envio
+     (vai na hora se tiver nome e internet; offline, espera na fila). */
+  const resultado={nivel:jogo.fase,tempo:jogo.segundos,tentativasPerdidas:jogo.tentativasPerdidas||0};
+  const melhorAntigo=progresso.melhores[jogo.fase];
+  if(!melhorAntigo||compararResultados(resultado,melhorAntigo)<0)
+    progresso.melhores[jogo.fase]={tempo:resultado.tempo,tentativasPerdidas:resultado.tentativasPerdidas};
+  enfileirarResultado(resultado);
   /* Completou 7 dias jogados: bônus esperando no baú */
   if(!progresso.bonusPendente&&totalDias()-progresso.ciclosResgatados*7>=7){
     const trancados=CATALOGO.filter(i=>(i.tipo==='chama'||i.tipo==='tema')&&i.preco>0&&
@@ -913,6 +1033,7 @@ function acenderChama(i,j){
     (m===2||m===3)&&jogo.regioes[li][lj]===jogo.regioes[i][j]));
   jogo.marcas[i][j]=0;
   jogo.tentativas--;
+  jogo.tentativasPerdidas=(jogo.tentativasPerdidas||0)+1;
   const el=casaEl(i,j);
   if(navigator.vibrate)navigator.vibrate(120);
   if(jogo.tentativas>0){
@@ -920,7 +1041,7 @@ function acenderChama(i,j){
     casaEl(i,j).classList.add('erro');
     setTimeout(()=>casaEl(i,j).classList.remove('erro'),450);
     if(corJaTemChama)
-      mostrarToast('🔥 Essa cor já tem uma chama: é 1 por cor. Restam '+jogo.tentativas+' tentativas.');
+      mostrarToast('🔥 Essa cor já tem uma chama: é 1 por cor, mesmo com as casas espalhadas. Restam '+jogo.tentativas+' tentativas.');
     return;
   }
   if(progresso.colecao.vidasExtras>0){
@@ -1028,16 +1149,19 @@ const X_SVG='<svg class="marca-x" viewBox="0 0 40 40" aria-hidden="true">'+
     fundo.appendChild(f);
   }
 })();
-/* Destaque da linha, coluna e bloco da casa tocada */
+/* Destaque da linha, coluna e de TODAS as casas da mesma cor da casa
+   tocada, mesmo as que estao longe: e assim que se enxerga a regra
+   de 1 chama por cor com as cores espalhadas. */
 function destacar(i,j){
   for(let a=0;a<jogo.n;a++)for(let b=0;b<jogo.n;b++){
-    const el=casaEl(a,b);
-    el.classList.toggle('destacada',a===i||b===j||jogo.regioes[a][b]===jogo.regioes[i][j]);
+    const el=casaEl(a,b),mesmaCor=jogo.regioes[a][b]===jogo.regioes[i][j];
+    el.classList.toggle('destacada',a===i||b===j||mesmaCor);
+    el.classList.toggle('mesma-cor',mesmaCor&&!(a===i&&b===j));
     el.classList.toggle('foco',a===i&&b===j);
   }
 }
 function limparDestaque(){
-  tabuleiroEl.querySelectorAll('.destacada,.foco').forEach(el=>el.classList.remove('destacada','foco'));
+  tabuleiroEl.querySelectorAll('.destacada,.foco,.mesma-cor').forEach(el=>el.classList.remove('destacada','foco','mesma-cor'));
 }
 /* Navegação entre tela inicial e jogo */
 function mostrarJogo(){
@@ -1130,6 +1254,139 @@ $('btn-receber-bonus').addEventListener('click',()=>{
   if(jogo.venceu)novaPartida(jogo.nivel,jogo.fase+1);
 });
 
+
+/* ============ Ranking por nível (Supabase da igreja) ============ */
+/* Critério (mostrado na tela): menor tempo primeiro; empate, menos
+   tentativas perdidas; vale o MELHOR resultado da pessoa em cada nível.
+   Leitura pública só do ranking; a escrita passa pela função
+   registrar_resultado_chama no banco, que valida nome, nível, tempo e
+   tentativas. Sem nome, joga normal e vê só o pódio. Offline, o
+   resultado fica na fila e é enviado quando a internet volta. */
+const RANKING_CONFIG={
+  url:'https://ytqyhltjguowhqthdhcf.supabase.co',
+  anonKey:'sb_publishable_aa75QdG1SfRsLDwmcd3tSw_HzoitAKa'
+};
+function compararResultados(a,b){
+  /* negativo: a fica na frente de b */
+  if(a.tempo!==b.tempo)return a.tempo-b.tempo;
+  return (a.tentativasPerdidas||0)-(b.tentativasPerdidas||0);
+}
+function posicaoNoRanking(resultado,lista){
+  /* 1 + quantos resultados estao estritamente na frente */
+  return 1+lista.filter(r=>compararResultados(r,resultado)<0).length;
+}
+function nomeValido(nome){
+  const n=String(nome||'').trim().replace(/\s+/g,' ');
+  return n.length>=2&&n.length<=30&&!/[<>{}\\]/.test(n)?n:null;
+}
+function escaparHtml(t){
+  return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function enfileirarResultado(resultado){
+  const fila=progresso.rankingPendentes;
+  const idx=fila.findIndex(r=>r.nivel===resultado.nivel);
+  if(idx>=0){ if(compararResultados(resultado,fila[idx])<0)fila[idx]=resultado; }
+  else fila.push(resultado);
+  if(fila.length>60)fila.splice(0,fila.length-60);
+}
+async function rankingFetch(caminho,opcoes){
+  const headers={apikey:RANKING_CONFIG.anonKey,
+    Authorization:'Bearer '+RANKING_CONFIG.anonKey,'Content-Type':'application/json'};
+  const resp=await fetch(RANKING_CONFIG.url+caminho,Object.assign({},opcoes||{},{headers}));
+  if(!resp.ok)throw new Error('ranking '+resp.status);
+  return resp.json();
+}
+async function enviarResultado(resultado){
+  const dados=await rankingFetch('/rest/v1/rpc/registrar_resultado_chama',{
+    method:'POST',
+    body:JSON.stringify({p_jogador:progresso.jogadorId,p_nome:progresso.nomeJogador,
+      p_nivel:resultado.nivel,p_tempo:resultado.tempo,
+      p_tentativas_perdidas:resultado.tentativasPerdidas||0})
+  });
+  return Array.isArray(dados)?dados[0]:dados; /* {posicao,total,melhor_tempo,...} */
+}
+async function buscarPodio(nivel){
+  const linhas=await rankingFetch('/rest/v1/chama_ranking?select=nome,tempo_segundos,tentativas_perdidas'+
+    '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=3');
+  return linhas.map(l=>({nome:l.nome,tempo:l.tempo_segundos,tentativasPerdidas:l.tentativas_perdidas}));
+}
+let enviandoRanking=false;
+async function enviarPendentesRanking(){
+  if(enviandoRanking||!progresso.nomeJogador||!navigator.onLine)return;
+  if(!progresso.rankingPendentes.length)return;
+  enviandoRanking=true;
+  try{
+    while(progresso.rankingPendentes.length){
+      const item=progresso.rankingPendentes[0];
+      const retorno=await enviarResultado(item);
+      progresso.rankingPendentes.shift(); salvar();
+      if(jogo&&jogo.venceu&&jogo.fase===item.nivel&&retorno){
+        jogo.rankingPosicao=retorno.posicao; jogo.rankingTotal=retorno.total;
+      }
+    }
+  }catch(e){ /* sem internet ou ranking ainda nao no ar: fica na fila */ }
+  enviandoRanking=false;
+}
+function textoTentativasPerdidas(q){
+  return q===0?'sem perder':q+(q===1?' perdida':' perdidas');
+}
+async function carregarRankingVitoria(){
+  const nivel=jogo.fase,caixa=$('ranking-conteudo');
+  const linhaNome=$('ranking-nome-linha');
+  linhaNome.style.display=progresso.nomeJogador?'none':'flex';
+  const melhor=progresso.melhores[nivel];
+  const meuLocal=melhor?'<p class="ranking-aviso">Seu melhor neste nível: <b>'+fmtTempo(melhor.tempo)+
+    '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas)+'</p>':'';
+  if(!navigator.onLine){
+    caixa.innerHTML='<p class="ranking-aviso">📴 Sem internet agora: seu resultado ficou guardado e entra no ranking quando a conexão voltar.</p>'+meuLocal;
+    return;
+  }
+  caixa.innerHTML='<p class="ranking-aviso">Carregando o ranking…</p>';
+  try{
+    await enviarPendentesRanking();
+    const podio=await buscarPodio(nivel);
+    let html='';
+    if(progresso.nomeJogador&&jogo.rankingPosicao)
+      html+='<p class="ranking-posicao">Você está em '+jogo.rankingPosicao+'º lugar'+
+        (jogo.rankingTotal?' de '+jogo.rankingTotal+' neste nível':'')+' 🏆</p>';
+    else if(progresso.nomeJogador)
+      html+='<p class="ranking-aviso">Resultado guardado; sua posição aparece assim que o ranking responder.</p>';
+    else
+      html+='<p class="ranking-aviso">Coloque seu nome para entrar no ranking deste nível 👇</p>';
+    if(podio.length){
+      const medalhas=['🥇','🥈','🥉'];
+      html+='<ol class="podio">'+podio.map((p,i)=>
+        '<li'+(progresso.nomeJogador&&p.nome===progresso.nomeJogador?' class="eu"':'')+'>'+
+        '<span class="medalha">'+medalhas[i]+'</span><span class="quem">'+escaparHtml(p.nome)+'</span>'+
+        '<span class="marca">'+fmtTempo(p.tempo)+' · '+textoTentativasPerdidas(p.tentativasPerdidas)+'</span></li>'
+      ).join('')+'</ol>';
+    }else{
+      html+='<p class="ranking-aviso">Ainda ninguém no pódio deste nível. Seja o primeiro! 🔥</p>';
+    }
+    caixa.innerHTML=html+meuLocal;
+  }catch(e){
+    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Seu resultado ficou guardado e será enviado depois.</p>'+meuLocal;
+  }
+}
+function salvarNomeJogador(valor){
+  const nome=nomeValido(valor);
+  if(!nome){mostrarToast('Escreva um nome de 2 a 30 letras para o ranking.');return false}
+  progresso.nomeJogador=nome;
+  /* Reenvia os melhores locais para o nome novo valer tambem no ranking */
+  for(const nv of Object.keys(progresso.melhores))
+    enfileirarResultado({nivel:+nv,tempo:progresso.melhores[nv].tempo,
+      tentativasPerdidas:progresso.melhores[nv].tentativasPerdidas});
+  salvar(); atualizarPainel();
+  mostrarToast('👤 Nome salvo: '+nome);
+  enviarPendentesRanking().then(()=>{ if(jogo&&jogo.venceu)carregarRankingVitoria(); });
+  return true;
+}
+$('btn-salvar-nome').addEventListener('click',()=>salvarNomeJogador($('nome-inicio').value));
+$('btn-nome-vitoria').addEventListener('click',()=>{
+  if(salvarNomeJogador($('nome-vitoria').value))$('ranking-nome-linha').style.display='none';
+});
+window.addEventListener('online',()=>{enviarPendentesRanking();});
+
 /* ============ Loja e coleção ============ */
 function desenharLoja(){
   $('loja-saldo').textContent='🪙 '+progresso.moedas+(progresso.moedas===1?' moeda':' moedas');
@@ -1165,7 +1422,7 @@ function desenharLoja(){
 }
 function comprar(id){
   const item=CATALOGO.find(i=>i.id===id);
-  if(!item||progresso.moedas<item.preco){mostrarToast('Faltam moedas 🪙 Vença fases sem perder chamas para ganhar mais.');return}
+  if(!item||progresso.moedas<item.preco){mostrarToast('Faltam moedas 🪙 Vença níveis sem perder chamas para ganhar mais.');return}
   progresso.moedas-=item.preco;
   if(item.id==='dica-extra')progresso.colecao.dicasExtras++;
   else if(item.id==='vida-extra')progresso.colecao.vidasExtras++;
@@ -1217,7 +1474,7 @@ function mostrarEspera(){atualizarModalFim();$('modal-fim').classList.add('abre'
 $('btn-tentar').addEventListener('click',()=>{
   if(vidasDisponiveis(progresso.recargas,Date.now())<=0){atualizarModalFim();return}
   $('modal-fim').classList.remove('abre');
-  novaPartida(jogo.nivel,jogo.fase); /* partida nova e limpa, mesma fase */
+  novaPartida(jogo.nivel,jogo.fase); /* partida nova e limpa, mesmo nivel, tabuleiro novo */
   mostrarJogo();
 });
 $('btn-fim-inicio').addEventListener('click',()=>{
@@ -1242,6 +1499,7 @@ if('serviceWorker' in navigator){
 /* ============ Início ============ */
 if(!restaurarPartida())novaPartida(progresso.nivel||'facil',progresso.fases[progresso.nivel||'facil']||1);
 atualizarPainel();
+enviarPendentesRanking();
 const atalho=location.hash.replace('#','');
 if(atalho==='jogo'||atalho==='facil'||atalho==='medio'||atalho==='dificil'){
   if(NIVEIS[atalho]&&atalho!==jogo.nivel)novaPartida(atalho,progresso.fases[atalho]||1);
